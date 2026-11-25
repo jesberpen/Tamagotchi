@@ -4,6 +4,7 @@
 #include <TouchDrvCSTXXX.hpp>
 #include <Wire.h>
 #include "pin_config.h"
+#include "MochiSprites.h"
 
 Arduino_ESP32QSPI bus(LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
 Arduino_CO5300 display(&bus, LCD_RESET, 0, LCD_WIDTH, LCD_HEIGHT, 0, 0, 0, 0);
@@ -16,7 +17,6 @@ constexpr int hungerPerMeal = 25;
 constexpr size_t bufferPixels = LCD_WIDTH * 24;
 
 lv_obj_t *pet;
-lv_obj_t *face;
 lv_obj_t *hungerBar;
 lv_obj_t *hungerLabel;
 int hunger = 25;
@@ -28,8 +28,15 @@ bool fedRecently = false;
 void refreshPet() {
   lv_bar_set_value(hungerBar, hunger, LV_ANIM_ON);
   lv_label_set_text_fmt(hungerLabel, "Hunger %d%%", hunger);
-  lv_label_set_text(face, fedRecently ? "^  U  ^" : hunger >= 60 ? "o  ~  o" : "o  u  o");
-  lv_obj_set_style_bg_color(pet, lv_color_hex(hunger >= 60 ? 0xFFD487 : 0xA9F0C8), 0);
+  const lv_img_dsc_t *sprite = &mochiIdle;
+  if (fedRecently) {
+    sprite = &mochiFed;
+  } else if (hunger >= 60) {
+    sprite = &mochiHungry;
+  }
+  if (lv_img_get_src(pet) != sprite) {
+    lv_img_set_src(pet, sprite);
+  }
 }
 
 void feedPet(lv_event_t *) {
@@ -95,17 +102,9 @@ void createInterface() {
   lv_label_set_text(name, "Mochi");
   lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 42);
 
-  pet = lv_obj_create(screen);
-  lv_obj_clear_flag(pet, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_size(pet, 178, 138);
-  lv_obj_set_style_radius(pet, LV_RADIUS_CIRCLE, 0);
-  lv_obj_set_style_border_width(pet, 0, 0);
-  lv_obj_align(pet, LV_ALIGN_TOP_MID, 0, 100);
-
-  face = lv_label_create(pet);
-  lv_obj_set_style_text_font(face, &lv_font_montserrat_24, 0);
-  lv_obj_set_style_text_color(face, lv_color_hex(0x142331), 0);
-  lv_obj_center(face);
+  pet = lv_img_create(screen);
+  lv_img_set_src(pet, &mochiIdle);
+  lv_obj_align(pet, LV_ALIGN_TOP_MID, 0, 84);
 
   hungerLabel = lv_label_create(screen);
   lv_obj_align(hungerLabel, LV_ALIGN_TOP_MID, 0, 276);
