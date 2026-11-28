@@ -73,7 +73,7 @@ class MarkdownPolicyTests(unittest.TestCase):
 class DiscoveryTests(unittest.TestCase):
     def test_discovery_counts_and_selectors(self) -> None:
         self.assertEqual(len(discover_examples.discover_esp_idf(ROOT)), 5)
-        self.assertEqual(len(discover_examples.discover_arduino(ROOT)), 7)
+        self.assertEqual(len(discover_examples.discover_arduino(ROOT)), 8)
         entry = {"name": "01_HelloWorld", "path": "examples/arduino/01_HelloWorld"}
         for selector in ("01_HelloWorld", entry["path"], "examples/arduino"):
             self.assertTrue(discover_examples.selector_matches(entry, selector))
@@ -103,7 +103,7 @@ class RoutingTests(unittest.TestCase):
         idf, arduino, reason = self.route("examples/esp-idf/common/compat.c")
         self.assertEqual((len(idf), arduino, reason), (5, set(), "esp-idf-shared"))
         idf, arduino, reason = self.route("examples/arduino/libraries/GFX_Library_for_Arduino/src/Arduino_GFX.cpp")
-        self.assertEqual((idf, len(arduino), reason), (set(), 7, "arduino-shared-library"))
+        self.assertEqual((idf, len(arduino), reason), (set(), 8, "arduino-shared-library"))
         self.assertEqual(len(self.route(".github/workflows/examples.yml")[0]), 5)
         self.assertEqual(self.route("config/ci-routing.json")[:2], ({item["name"] for item in self.idf}, {item["name"] for item in self.arduino}))
         self.assertEqual(self.route("config/markdown-audit.json"), (set(), set(), "non-build"))
@@ -182,13 +182,13 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(len(deleted_idf[0]), 5)
         self.assertEqual(deleted_idf[2], "esp-idf-removed-or-unknown-project")
         deleted_arduino = self.route("examples/arduino/removed-sketch/removed-sketch.ino")
-        self.assertEqual(len(deleted_arduino[1]), 7)
+        self.assertEqual(len(deleted_arduino[1]), 8)
         self.assertEqual(deleted_arduino[2], "arduino-removed-or-unknown-sketch")
         renamed = ci_routing.classify(ROOT, ["examples/esp-idf/removed-example/main/main.c", "examples/esp-idf/01_AXP2101/main/main.c"], self.policy)
         self.assertEqual(renamed["esp_idf_count"], 10)
         result = ci_routing.classify(ROOT, ["unclassified.input"], self.policy)
         self.assertEqual(result["esp_idf_count"], 10)
-        self.assertEqual(result["arduino_count"], 7)
+        self.assertEqual(result["arduino_count"], 8)
         self.assertEqual(result["unknown_paths"], ["unclassified.input"])
 
     def test_firmware_markdown_stays_out_of_example_matrix(self) -> None:
